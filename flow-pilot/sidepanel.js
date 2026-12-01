@@ -1,7 +1,7 @@
 // Flow YR v1.1 – panneau latéral : file d'attente, images de départ, orchestration, téléchargements.
 const $ = (id) => document.getElementById(id);
 const FIELDS = ['site', 'prompts', 'splitMode', 'useWrap', 'prefix', 'suffix', 'repeat', 'delay', 'minWait',
-  'stable', 'timeout', 'imageWait', 'folder', 'download', 'waitForMedia', 'newChat', 'inputSelector', 'submitSelector',
+  'stable', 'timeout', 'imageWait', 'maxMedia', 'folder', 'download', 'waitForMedia', 'newChat', 'inputSelector', 'submitSelector',
   'busySelector', 'imageMatch', 'attachMethod', 'fileSelector', 'preClicks', 'postClicks'];
 
 const KNOWN = [
@@ -330,6 +330,9 @@ async function start() {
         type: 'fp:run', prompt: item.prompt, opts, image: item.image ? { name: item.image.name, dataUrl: item.image.dataUrl } : null
       });
       if (!r?.ok) throw new Error(r?.error || 'Pas de réponse de la page.');
+      // Garde seulement les N premiers médias apparus (évite d'aspirer d'anciens médias chargés en différé).
+      const maxMedia = Math.max(1, parseInt(s.maxMedia, 10) || 1);
+      if (r.media.length > maxMedia) { log(`#${i + 1} : ${r.media.length - maxMedia} média(s) ignoré(s) (anciens ou en trop).`); r.media = r.media.slice(0, maxMedia); }
       item.status = r.status;
       state.results.push({ index: i + 1, prompt: item.prompt, image: item.image?.name || '', status: r.status, text: r.text || '',
         media: r.media.map((m) => (m.url.startsWith('data:') ? `(${m.kind} téléchargé)` : m.url)) });
