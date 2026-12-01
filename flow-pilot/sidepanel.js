@@ -328,9 +328,12 @@ async function start() {
         await sleep(2500);
       }
       await ensureContentScript(state.tabId);
-      const r = await chrome.tabs.sendMessage(state.tabId, {
+      // Garde-fou : si la page ne répond plus (onglet fermé ou rechargé), on n'attend pas indéfiniment.
+      const guard = new Promise((_, rej) => setTimeout(() => rej(new Error('La page ne répond plus (onglet fermé ou rechargé ?).')),
+        ((+s.timeout || 600) + (+s.minWait || 0) + 90) * 1000));
+      const r = await Promise.race([chrome.tabs.sendMessage(state.tabId, {
         type: 'fp:run', prompt: item.prompt, opts, image: item.image ? { name: item.image.name, dataUrl: item.image.dataUrl } : null
-      });
+      }), guard]);
       if (!r?.ok) throw new Error(r?.error || 'Pas de réponse de la page.');
       // Garde seulement les N premiers médias apparus (évite d'aspirer d'anciens médias chargés en différé).
       const maxMedia = Math.max(1, parseInt(s.maxMedia, 10) || 1);
@@ -372,9 +375,16 @@ $('pause').addEventListener('click', () => {
   setStatus(state.paused ? 'En pause (le prompt en cours se termine).' : 'Reprise…');
 });
 $('stop').addEventListener('click', async () => {
+  // 2e clic sur « Arrêter » : la file est bloquée (page fermée, rechargée…) → on remet tout à zéro.
+  if (state.stop) {
+    state.running = false; state.paused = false; state.stop = false;
+    state.items.forEach((it) => { if (['pending', 'running'].includes(it.status)) it.status = 'stopped'; });
+    renderQueue(); setButtons(); setStatus('Réinitialisé : vous pouvez relancer.'); log('File réinitialisée.');
+    return;
+  }
   state.stop = true; state.paused = false;
   if (state.tabId) chrome.tabs.sendMessage(state.tabId, { type: 'fp:stop' }).catch(() => {});
-  setStatus('Arrêt en cours…');
+  setStatus('Arrêt en cours… (cliquez encore sur Arrêter si rien ne bouge)');
 });
 
 // ---------- Export ----------
