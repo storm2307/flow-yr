@@ -71,6 +71,17 @@
       response: [],
       attach: ['paste', 'input', 'drop']
     },
+    qwen: {
+      name: 'Qwen',
+      input: ['textarea#chat-input', 'textarea[placeholder]', 'textarea', 'div[contenteditable="true"]'],
+      submit: ['button#send-message-button', 'button[aria-label*="Send" i]', 'button[aria-label*="Envoyer" i]',
+        'button[type="submit"]'],
+      submitIcons: [],
+      busy: ['button#stop-message-button', 'button[aria-label*="Stop" i]', 'button[aria-label*="Arrêter" i]',
+        '[class*="stop" i][role="button"]'],
+      response: ['.response-message-content', '[class*="response" i]'],
+      attach: ['input', 'paste', 'drop']
+    },
     generic: {
       name: 'Autre site',
       input: ['textarea', 'div[contenteditable="true"][role="textbox"]', 'div[contenteditable="true"]', 'input[type="text"]'],
@@ -95,6 +106,7 @@
     if (h.includes('meta.ai')) return 'meta';
     if (h.includes('grok.com')) return 'grok';
     if (h.includes('copilot.microsoft.com')) return 'copilot';
+    if (h.includes('qwen.ai')) return 'qwen';
     return 'generic';
   }
 

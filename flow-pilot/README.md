@@ -4,7 +4,7 @@ Envoie une liste de prompts, un par un, à une IA, avec **une image de départ e
 Pour chaque prompt, l'extension joint l'image, tape le texte, attend la fin de la génération, télécharge les images
 et vidéos produites, puis passe au suivant.
 
-**Sites reconnus automatiquement :** Gemini, Google Flow (labs.google), ChatGPT, Meta AI, Grok, Copilot.
+**Sites reconnus automatiquement :** Gemini, Google Flow (labs.google), ChatGPT, Meta AI, Grok, Copilot, Qwen.
 **Autres sites :** ouvrez le site, cliquez « Autoriser Flow YR sur ce site » dans le panneau, puis choisissez « Autre site ».
 
 ## Installation (2 minutes)
@@ -78,6 +78,7 @@ Gardez des pauses raisonnables et testez d'abord avec 2 ou 3 prompts.
 
 ## Historique
 
+- v1.2 (1/12/2026) : Qwen reconnu automatiquement.
 - v1.1 (1/12/2026) : version Firefox (barre latérale) en plus de Chrome ; image de départ par prompt (ordre, numéro ou image unique), ChatGPT, Meta AI, Grok, Copilot,
   autres sites sur autorisation, clics avant/après l'image, pause par défaut 30 s, noms de fichiers au numéro de l'image.
 - v1.0 : Gemini et Google Flow, texte seul. Copie de sauvegarde : `C:\IA\extensions\flow-pilot-v1.0-original`.

@@ -10,7 +10,8 @@ const KNOWN = [
   ['chatgpt.com', 'chatgpt', 'ChatGPT', 'https://chatgpt.com/'],
   ['meta.ai', 'meta', 'Meta AI', null],
   ['grok.com', 'grok', 'Grok', 'https://grok.com/'],
-  ['copilot.microsoft.com', 'copilot', 'Copilot', null]
+  ['copilot.microsoft.com', 'copilot', 'Copilot', null],
+  ['chat.qwen.ai', 'qwen', 'Qwen', 'https://chat.qwen.ai/']
 ];
 
 const state = { running: false, paused: false, stop: false, tabId: null, items: [], results: [], images: [] };

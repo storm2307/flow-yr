@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Flow YR – Automatisation de contenu IA",
   "short_name": "Flow YR",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Envoie une file de prompts (avec image de départ en option) à Gemini, Google Flow, ChatGPT, Meta AI, Grok, Copilot et d'autres sites, attend la génération et télécharge les résultats.",
   "permissions": [
     "sidePanel",
@@ -18,6 +18,7 @@
     "https://www.meta.ai/*",
     "https://grok.com/*",
     "https://copilot.microsoft.com/*",
+    "https://chat.qwen.ai/*",
     "https://*.googleusercontent.com/*"
   ],
   "optional_host_permissions": [
@@ -50,7 +51,8 @@
         "https://chatgpt.com/*",
         "https://www.meta.ai/*",
         "https://grok.com/*",
-        "https://copilot.microsoft.com/*"
+        "https://copilot.microsoft.com/*",
+        "https://chat.qwen.ai/*"
       ],
       "js": [
         "content.js"
