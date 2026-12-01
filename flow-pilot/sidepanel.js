@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const FIELDS = ['site', 'prompts', 'splitMode', 'useWrap', 'prefix', 'suffix', 'repeat', 'delay', 'minWait',
   'stable', 'timeout', 'imageWait', 'maxMedia', 'folder', 'download', 'waitForMedia', 'newChat', 'inputSelector', 'submitSelector',
-  'busySelector', 'imageMatch', 'attachMethod', 'fileSelector', 'preClicks', 'postClicks'];
+  'busySelector', 'imageMatch', 'siteMode', 'attachMethod', 'fileSelector', 'preClicks', 'postClicks'];
 
 const KNOWN = [
   ['gemini.google.com', 'gemini', 'Gemini', 'https://gemini.google.com/app'],
@@ -307,6 +307,7 @@ async function start() {
     inputSelector: s.inputSelector,
     submitSelector: s.submitSelector,
     busySelector: s.busySelector,
+    siteMode: s.siteMode,
     attachMethod: s.attachMethod,
     fileSelector: s.fileSelector,
     preClicks: s.preClicks,
@@ -337,7 +338,8 @@ async function start() {
       item.status = r.status;
       state.results.push({ index: i + 1, prompt: item.prompt, image: item.image?.name || '', status: r.status, text: r.text || '',
         media: r.media.map((m) => (m.url.startsWith('data:') ? `(${m.kind} téléchargé)` : m.url)) });
-      log(`#${i + 1} ${r.status === 'done' ? 'terminé' : r.status}${r.attachedWith ? ` (image jointe : ${r.attachedWith})` : ''} – ${r.media.length} média(s)`);
+      log(`#${i + 1} ${r.status === 'done' ? 'terminé' : r.status}${r.modeUsed ? ` (mode : ${r.modeUsed})` : ''}${r.attachedWith ? ` (image jointe : ${r.attachedWith})` : ''} – ${r.media.length} média(s)`);
+      if (r.status === 'done' && !r.media.length && s.waitForMedia) log(`#${i + 1} : aucune image ni vidéo trouvée. Vérifiez le mode du site (image / vidéo).`);
       if (s.download && r.media.length) await downloadMedia(r.media, i + 1, item.prompt, s.folder, item.image?.name);
     } catch (e) {
       item.status = 'error'; item.error = e.message;

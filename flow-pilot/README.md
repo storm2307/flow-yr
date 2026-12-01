@@ -78,6 +78,7 @@ Gardez des pauses raisonnables et testez d'abord avec 2 ou 3 prompts.
 
 ## Historique
 
+- v1.3 (1/12/2026) : « Type de création » (image / vidéo) choisi automatiquement sur Qwen avant chaque prompt ; message si aucun média.
 - v1.2 (1/12/2026) : Qwen reconnu automatiquement.
 - v1.1 (1/12/2026) : version Firefox (barre latérale) en plus de Chrome ; image de départ par prompt (ordre, numéro ou image unique), ChatGPT, Meta AI, Grok, Copilot,
   autres sites sur autorisation, clics avant/après l'image, pause par défaut 30 s, noms de fichiers au numéro de l'image.

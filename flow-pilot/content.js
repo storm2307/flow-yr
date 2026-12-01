@@ -73,9 +73,12 @@
     },
     qwen: {
       name: 'Qwen',
-      input: ['textarea#chat-input', 'textarea[placeholder]', 'textarea', 'div[contenteditable="true"]'],
-      submit: ['button#send-message-button', 'button[aria-label*="Send" i]', 'button[aria-label*="Envoyer" i]',
-        'button[type="submit"]'],
+      input: ['textarea.message-input-textarea', 'textarea#chat-input', 'textarea[placeholder]', 'textarea'],
+      submit: ['button.send-button', 'button#send-message-button', 'button[aria-label*="Send" i]',
+        'button[aria-label*="Envoyer" i]', 'button[type="submit"]'],
+      // Mode : bouton « + » puis l'entrée du menu (image / vidéo). Voir selectMode().
+      modeOpener: '.mode-select-open',
+      modes: { image: ['Créer une image', 'Create Image', 'Image Generation'], video: ['Créer une vidéo', 'Create Video', 'Video Generation'] },
       submitIcons: [],
       busy: ['button#stop-message-button', 'button[aria-label*="Stop" i]', 'button[aria-label*="Arrêter" i]',
         '[class*="stop" i][role="button"]'],
@@ -125,7 +128,7 @@
   function findBySelector(sel, visibleOnly = true) {
     if (sel.startsWith('text:')) {
       const want = sel.slice(5).trim().toLowerCase();
-      const cands = [...document.querySelectorAll('button, [role="button"], a, [role="menuitem"]')];
+      const cands = [...document.querySelectorAll('button, [role="button"], a, [role="menuitem"], [role="option"], li, [class*="menu-item"]')];
       return cands.find((b) => (!visibleOnly || isVisible(b)) && (b.innerText || b.getAttribute('aria-label') || '')
         .trim().toLowerCase().includes(want)) || null;
     }
@@ -296,6 +299,24 @@
     return used;
   }
 
+  // ---------- Mode du site (ex. Qwen : « Créer une vidéo ») ----------
+  async function selectMode(cfg, mode, input) {
+    if (!mode || mode === 'none' || !cfg.modes || !cfg.modes[mode]) return null;
+    const labels = cfg.modes[mode].map((l) => l.toLowerCase());
+    // Déjà actif ? (le libellé apparaît comme une étiquette près de la zone de saisie)
+    const box = input?.closest('[class*="input-container"], form') || input?.parentElement?.parentElement;
+    if (box && labels.some((l) => (box.innerText || '').toLowerCase().includes(l))) return 'déjà actif';
+    const opener = findBySelector(cfg.modeOpener);
+    if (!opener) throw new Error('Bouton de choix du mode introuvable.');
+    opener.click();
+    await sleep(900);
+    const item = labels.map((l) => findBySelector('text:' + l)).find(Boolean);
+    if (!item) { document.body.click(); throw new Error(`Mode « ${cfg.modes[mode][0]} » introuvable dans le menu (connecté ?).`); }
+    item.click();
+    await sleep(1200);
+    return cfg.modes[mode][0];
+  }
+
   // ---------- Médias produits ----------
   function mediaSnapshot() {
     const set = new Set();
@@ -371,6 +392,8 @@
     let input = findInput(cfg, opts.inputSelector);
     if (!input && !image) throw new Error("Zone de saisie introuvable. Ouvrez la bonne page ou renseignez un sélecteur dans les réglages avancés.");
 
+    const modeUsed = await selectMode(cfg, opts.siteMode, input);
+    if (modeUsed) input = findInput(cfg, opts.inputSelector) || input;
     const before = mediaSnapshot();
     let attachedWith = null;
     if (image) {
@@ -401,7 +424,7 @@
         return m;
       }));
     }
-    return { status: wait.timedOut ? 'timeout' : 'done', site, attachedWith, text: lastResponseText(cfg), media };
+    return { status: wait.timedOut ? 'timeout' : 'done', site, attachedWith, modeUsed, text: lastResponseText(cfg), media };
   }
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
