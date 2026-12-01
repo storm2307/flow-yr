@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Flow YR – Automatisation de contenu IA",
   "short_name": "Flow YR",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Envoie une file de prompts (avec image de départ en option) à Gemini, Google Flow, ChatGPT, Meta AI, Grok, Copilot et d'autres sites, attend la génération et télécharge les résultats.",
   "permissions": [
     "sidePanel",

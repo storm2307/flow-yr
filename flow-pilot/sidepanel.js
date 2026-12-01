@@ -267,13 +267,20 @@ async function waitWhilePaused() {
   while (state.paused && !state.stop) await sleep(300);
 }
 
+function refuse(msg) { setStatus(msg); log('⚠ ' + msg); }
+
 async function start() {
+  log('Clic sur Démarrer.');
   const prompts = parsePrompts();
-  if (!prompts.length) { setStatus('Ajoutez au moins un prompt.'); return; }
+  if (!prompts.length) { refuse('Aucun prompt dans la file : collez vos prompts (et vérifiez « 1 par ligne » / « ligne vide »).'); return; }
   const tab = await getTargetTab();
   const s = readSettings();
-  if (!(await hasAccess(tab?.url))) {
-    setStatus('Ouvrez le site de l\'IA dans l\'onglet actif (ou cliquez « Autoriser Flow YR sur ce site »).');
+  if (!tab?.url?.startsWith('https://')) {
+    refuse('L\'onglet affiché n\'est pas le site de l\'IA. Cliquez sur l\'onglet de Flow / Qwen / Meta, puis Démarrer.'); return;
+  }
+  if (!(await hasAccess(tab.url))) {
+    refuse(`Accès non autorisé à ${new URL(tab.url).hostname} : cliquez « Autoriser Flow YR sur ce site » en haut du panneau, puis Démarrer.`);
+    $('allowSite').classList.remove('hidden');
     return;
   }
   const k = knownOf(tab.url);
@@ -369,7 +376,15 @@ async function start() {
   setButtons();
 }
 
-$('start').addEventListener('click', start);
+$('start').addEventListener('click', () => {
+  start().catch((e) => {
+    log('✕ Erreur inattendue : ' + (e?.message || e));
+    state.running = false; state.paused = false; state.stop = false; setButtons();
+    setStatus('Erreur : voir le journal.');
+  });
+});
+window.addEventListener('error', (e) => log('✕ Erreur du panneau : ' + e.message));
+window.addEventListener('unhandledrejection', (e) => log('✕ Erreur du panneau : ' + (e.reason?.message || e.reason)));
 $('pause').addEventListener('click', () => {
   state.paused = !state.paused; setButtons();
   setStatus(state.paused ? 'En pause (le prompt en cours se termine).' : 'Reprise…');
