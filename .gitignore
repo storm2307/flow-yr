@@ -1,0 +1,4 @@
+# Fichiers fabriqués automatiquement (on les refait avec build_firefox.py)
+flow-pilot-firefox/
+*.zip
+*.xpi

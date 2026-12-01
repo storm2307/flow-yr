@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "Flow YR – Automatisation de contenu IA",
+  "short_name": "Flow YR",
+  "version": "1.1.0",
+  "description": "Envoie une file de prompts (avec image de départ en option) à Gemini, Google Flow, ChatGPT, Meta AI, Grok, Copilot et d'autres sites, attend la génération et télécharge les résultats.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "downloads",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://gemini.google.com/*",
+    "https://labs.google/*",
+    "https://chatgpt.com/*",
+    "https://www.meta.ai/*",
+    "https://grok.com/*",
+    "https://copilot.microsoft.com/*",
+    "https://*.googleusercontent.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Ouvrir Flow YR",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://labs.google/*",
+        "https://chatgpt.com/*",
+        "https://www.meta.ai/*",
+        "https://grok.com/*",
+        "https://copilot.microsoft.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

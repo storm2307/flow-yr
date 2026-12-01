@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Flow YR</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <h1>Flow YR</h1>
+    <span id="siteBadge" class="badge">—</span>
+  </header>
+
+  <section class="card">
+    <label>Cible
+      <select id="site">
+        <option value="auto">Détection automatique</option>
+        <option value="gemini">Gemini</option>
+        <option value="flow">Google Flow (labs.google)</option>
+        <option value="chatgpt">ChatGPT</option>
+        <option value="meta">Meta AI</option>
+        <option value="grok">Grok</option>
+        <option value="copilot">Copilot</option>
+        <option value="generic">Autre site (réglages avancés)</option>
+      </select>
+    </label>
+    <button id="allowSite" class="hidden">Autoriser Flow YR sur ce site</button>
+
+    <label>Prompts
+      <textarea id="prompts" rows="9" placeholder="Un prompt par ligne…&#10;Un chat astronaute sur la Lune, style cinématique&#10;Une ville futuriste au coucher du soleil"></textarea>
+    </label>
+    <div class="row">
+      <select id="splitMode" title="Séparation des prompts">
+        <option value="line">1 prompt par ligne</option>
+        <option value="blank">Séparés par une ligne vide</option>
+      </select>
+      <label class="file-btn">Importer .txt/.csv
+        <input type="file" id="importFile" accept=".txt,.csv" hidden>
+      </label>
+    </div>
+    <div class="row small">
+      <span id="promptCount">0 prompt</span>
+      <label class="inline">Préfixe/suffixe
+        <input type="checkbox" id="useWrap">
+      </label>
+    </div>
+    <div id="wrapBox" class="hidden">
+      <input id="prefix" placeholder="Préfixe ajouté à chaque prompt (ex. style, format 9:16…)">
+      <input id="suffix" placeholder="Suffixe ajouté à chaque prompt">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Images de départ (optionnel)</h2>
+    <p class="hint">Une image par prompt. Association « dans l'ordre » (1re image → 1er prompt) ou « par numéro » (01.jpg → le prompt qui commence par 01).</p>
+    <div class="row">
+      <label class="file-btn">Choisir les images
+        <input type="file" id="imageFiles" accept="image/*" multiple hidden>
+      </label>
+      <button id="clearImages">Retirer</button>
+    </div>
+    <div class="row">
+      <select id="imageMatch" title="Association image / prompt">
+        <option value="order">Dans l'ordre</option>
+        <option value="number">Par numéro (01.jpg ↔ « 01 … »)</option>
+        <option value="same">La même image pour tous</option>
+      </select>
+    </div>
+    <div id="imageList" class="small"></div>
+  </section>
+
+  <section class="card">
+    <h2>Réglages</h2>
+    <div class="grid">
+      <label>Répétitions / prompt<input type="number" id="repeat" min="1" value="1"></label>
+      <label>Pause entre prompts (s)<input type="number" id="delay" min="0" value="30"></label>
+      <label>Attente minimale (s)<input type="number" id="minWait" min="0" value="10"></label>
+      <label>Stabilité DOM (s)<input type="number" id="stable" min="1" value="5"></label>
+      <label>Délai max / prompt (s)<input type="number" id="timeout" min="10" value="600"></label>
+      <label>Attente après l'image (s)<input type="number" id="imageWait" min="1" value="6"></label>
+      <label>Dossier de téléchargement<input id="folder" value="FlowPilot"></label>
+    </div>
+    <label class="inline"><input type="checkbox" id="download" checked> Télécharger automatiquement images et vidéos</label>
+    <label class="inline"><input type="checkbox" id="waitForMedia" checked> Attendre l'apparition d'un média (conseillé pour images et vidéos)</label>
+    <label class="inline"><input type="checkbox" id="newChat"> Nouvelle conversation à chaque prompt (Gemini, ChatGPT, Grok)</label>
+
+    <details>
+      <summary>Réglages avancés</summary>
+      <p class="hint">Si un site change son interface, indiquez vos propres sélecteurs CSS (un par ligne), essayés avant ceux intégrés. Pour viser un bouton par son texte, écrivez « text:Libellé du bouton ».</p>
+      <label>Zone de saisie<textarea id="inputSelector" rows="2"></textarea></label>
+      <label>Bouton d'envoi<textarea id="submitSelector" rows="2"></textarea></label>
+      <label>Indicateur « en cours »<textarea id="busySelector" rows="2"></textarea></label>
+      <label>Méthode pour joindre l'image
+        <select id="attachMethod">
+          <option value="auto">Automatique (selon le site)</option>
+          <option value="input">Champ fichier</option>
+          <option value="paste">Coller</option>
+          <option value="drop">Glisser-déposer</option>
+        </select>
+      </label>
+      <label>Champ fichier (sélecteur)<textarea id="fileSelector" rows="1"></textarea></label>
+      <label>Clics AVANT l'image (ex. ouvrir « image de départ »)<textarea id="preClicks" rows="2" placeholder="text:Images vers vidéo&#10;text:Ajouter"></textarea></label>
+      <label>Clics APRÈS l'image (ex. valider un recadrage)<textarea id="postClicks" rows="2" placeholder="text:Recadrer et enregistrer"></textarea></label>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <button id="start" class="primary">▶ Démarrer</button>
+      <button id="pause">⏸ Pause</button>
+      <button id="stop" class="danger">■ Arrêter</button>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="row small"><span id="status">Prêt.</span><span id="counter"></span></div>
+    <ol id="queue"></ol>
+    <div class="row">
+      <button id="exportJson">Exporter JSON</button>
+      <button id="exportCsv">Exporter CSV</button>
+      <button id="clearLog">Effacer</button>
+    </div>
+    <pre id="log"></pre>
+  </section>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

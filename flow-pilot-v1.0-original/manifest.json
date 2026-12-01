@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Flow Pilot – Automatisation de contenu IA",
+  "short_name": "Flow Pilot",
+  "version": "1.0.0",
+  "description": "Envoie automatiquement une file de prompts à Gemini et Google Flow, attend la génération et télécharge les résultats.",
+  "permissions": ["sidePanel", "storage", "downloads", "scripting", "tabs"],
+  "host_permissions": [
+    "https://gemini.google.com/*",
+    "https://labs.google/*",
+    "https://*.googleusercontent.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": {
+    "default_title": "Ouvrir Flow Pilot",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://gemini.google.com/*", "https://labs.google/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
