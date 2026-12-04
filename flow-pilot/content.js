@@ -104,7 +104,7 @@
   function detectSite() {
     const h = location.hostname;
     if (h.includes('gemini.google.com')) return 'gemini';
-    if (h.includes('labs.google')) return 'flow';
+    if (h.includes('labs.google') || h.includes('flow.google.com')) return 'flow';
     if (h.includes('chatgpt.com')) return 'chatgpt';
     if (h.includes('meta.ai')) return 'meta';
     if (h.includes('grok.com')) return 'grok';
@@ -206,6 +206,30 @@
       }
     }
     await sleep(400);
+  }
+
+  // Envoie le prompt puis vérifie qu'il est vraiment parti (la case de saisie se vide).
+  // Le nouveau Flow (flow.google.com) active la flèche avec un temps de retard : on attend qu'elle soit cliquable,
+  // on clique, et on réessaie (clic puis touche Entrée) tant que le texte est encore dans la case.
+  async function sendAndConfirm(cfg, opts, input, prompt) {
+    const enabled = (b) => b && !b.disabled && b.getAttribute('aria-disabled') !== 'true';
+    const textOf = (el) => (el ? (el.value !== undefined ? el.value : el.innerText) || '' : '');
+    const probe = prompt.slice(0, 40);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      let btn = null;
+      for (let k = 0; k < 24 && !enabled(btn); k++) {
+        btn = findSubmit(cfg, opts.submitSelector, input);
+        if (!enabled(btn)) await sleep(250);
+      }
+      if (enabled(btn) && attempt % 2 === 0) btn.click();
+      else pressEnter(input);
+      await sleep(2000);
+      if (isBusy(cfg, opts.busySelector)) return true;   // la génération a démarré
+      const cur = findInput(cfg, opts.inputSelector);
+      if (!cur || !textOf(cur).includes(probe)) return true;
+      input = cur;
+    }
+    return false;
   }
 
   function pressEnter(el) {
@@ -405,12 +429,7 @@
     const exclude = mediaSnapshot();
     await setText(input, prompt);
 
-    const btn = findSubmit(cfg, opts.submitSelector, input);
-    if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
-      btn.click();
-    } else {
-      pressEnter(input);
-    }
+    await sendAndConfirm(cfg, opts, input, prompt);
 
     const wait = await waitForCompletion(cfg, opts, before, exclude);
     if (wait.stopped) return { status: 'stopped' };

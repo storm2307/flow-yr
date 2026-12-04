@@ -7,6 +7,7 @@ const FIELDS = ['site', 'prompts', 'splitMode', 'useWrap', 'prefix', 'suffix', '
 const KNOWN = [
   ['gemini.google.com', 'gemini', 'Gemini', 'https://gemini.google.com/app'],
   ['labs.google', 'flow', 'Google Flow', null],
+  ['flow.google.com', 'flow', 'Google Flow', null],
   ['chatgpt.com', 'chatgpt', 'ChatGPT', 'https://chatgpt.com/'],
   ['meta.ai', 'meta', 'Meta AI', null],
   ['grok.com', 'grok', 'Grok', 'https://grok.com/'],
